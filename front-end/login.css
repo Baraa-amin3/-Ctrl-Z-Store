@@ -1,0 +1,95 @@
+/* login.css - Ctrl Z Store */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #0b0e14;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #ffffff;
+}
+
+.auth-page {
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+}
+
+.auth-box {
+    background-color: #161b22;
+    padding: 40px;
+    border-radius: 8px;
+    border: 1px solid #30363d;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    text-align: center;
+}
+
+.auth-box h2 {
+    color: #3498db;
+    margin-bottom: 5px;
+    font-size: 30px;
+    font-weight: 800;
+    /* شيلنا الـ text-transform عشان يظهر زي ما هتكتبه بالظبط */
+}
+
+.auth-box p {
+    color: #8b949e;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    color: #c9d1d9;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    background-color: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    color: #ffffff;
+    outline: none;
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: #3498db;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.auth-btn:hover {
+    background-color: #2980b9;
+}
+
+.auth-footer {
+    margin-top: 25px;
+    font-size: 14px;
+    color: #8b949e;
+}
+
+.auth-footer a {
+    color: #3498db;
+    text-decoration: none;
+}
