@@ -1,21 +1,6 @@
 <?php
-/* 1. Start session to track user login status */
+/* الجلسة بس: المنتجات بتتحمّل من fetch_products.php عن طريق script.js */
 session_start();
-
-/* 2. Include database connection file */
-require_once '../includes/db.php';
-
-/* 3. Fetch products from SQL Server */
-try {
-    $sql = "SELECT p.*, c.CategoryName FROM Products p 
-        LEFT JOIN Categories c ON p.CategoryID = c.CategoryID";
-    $stmt = $conn->query($sql);
-    $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    /* Log error and set products to empty array if query fails */
-    error_log($e->getMessage());
-    $products = [];
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,7 +9,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ctrl Z Store - Computer Hardware</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
@@ -95,35 +80,33 @@ try {
         <a href="#" onclick="filterProducts('Headsets')">Headsets</a>
         <a href="#" onclick="filterProducts('Monitors')">Monitors</a>
         <a href="#" onclick="filterProducts('Storage')">Storage</a>
+        <a href="#" onclick="filterProducts('Other')">Other</a>
     </nav>
 
     <section class="hero">
-        <h1>Best Computer Accessories Deals</h1>
-        <p>Upgrade your setup with the best gaming gear</p>
-        <button class="btn-shopnow" onclick="window.location.href='index.php'">Shop Now</button>
+        <div class="hero-inner">
+            <div class="hero-text">
+                <span class="hero-eyebrow">Computer accessories and laptops</span>
+                <h1>Build it. Upgrade it.<br>Undo the old setup.</h1>
+                <p>Keyboards, headsets, storage, monitors and laptops from trusted brands, with pay-on-delivery or secure online checkout.</p>
+                <div class="hero-actions">
+                    <a href="#products" class="btn-shopnow">Shop now</a>
+                    <a href="#products" class="btn-outline" onclick="filterProducts('Laptops')">View laptops</a>
+                </div>
+            </div>
+
+            <!-- الأكثر مبيعاً: بيتحدد من لوحة الأدمن، وبيتحرك لتحت -->
+            <div class="hero-best empty" id="hero-best" aria-label="Best selling products">
+                <span class="hero-best-label">Best sellers</span>
+                <div class="hero-track" id="hero-track"></div>
+                <svg class="hero-empty" width="220" height="160" viewBox="0 0 220 160" fill="none" stroke="#00a8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="30" y="14" width="160" height="104" rx="8"/><path d="M12 134h196l-12 14H24z"/><path d="M80 50l-18 18 18 18M140 50l18 18-18 18" stroke="#fff"/>
+                </svg>
+            </div>
+        </div>
     </section>
 
-    <section class="products">
-        <?php if (!empty($products)): ?>
-            <?php foreach ($products as $product): ?>
-<div class="product">
-    <img src="<?php echo htmlspecialchars($product['ImageURL']); ?>" alt="Product Image">
-    <h3><?php echo htmlspecialchars($product['ProductName']); ?></h3>
-    <p><?php echo number_format($product['Price'], 2); ?> EGP</p>
-
-    <?php if ($product['StockQuantity'] > 0): ?>
-        <button onclick="addCart(<?php echo $product['ProductID']; ?>, '<?php echo addslashes($product['ProductName']); ?>', <?php echo $product['Price']; ?>)">
-            Add To Cart
-        </button>
-    <?php else: ?>
-        <button disabled style="background: #555; cursor: not-allowed;">Out of Stock</button>
-    <?php endif; ?>
-</div>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <p style="text-align: center; width: 100%; color: #8b949e;">No products available at the moment.</p>
-        <?php endif; ?>
-    </section>
+    <section class="products" id="products"></section>
 
     <footer>
         <p>&copy; 2026 Ctrl Z Store. All rights reserved.</p>
@@ -131,24 +114,6 @@ try {
 
     </footer>
 
-  <script src="script.js"></script>
-<script>
-    // Stop JS from re-fetching products since PHP already handles it
-    window.loadProductsFromDB = function() {};
-    
-    // Feed PHP products into allProducts so filtering still works
-    allProducts = <?php echo json_encode(array_map(function($p) {
-        return [
-            'id'       => $p['ProductID'],
-            'name'     => $p['ProductName'],
-            'price'    => $p['Price'],
-            'category' => $p['CategoryName'] ?? '',
-            'img'      => $p['ImageURL'],
-            'stock'    => $p['StockQuantity']
-        ];
-    }, $products)); ?>;
-
-    updateCartCount();
-</script>
+  <script src="script.js?v=<?= filemtime(__DIR__ . '/script.js') ?>"></script>
 </body>
 </html>

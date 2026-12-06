@@ -1,29 +1,27 @@
 <?php
+/**
+ * api/fetch_products.php
+ * بيرجّع كل المنتجات JSON لـ script.js (الكروت + الأكثر مبيعاً في الهيرو).
+ */
 header('Content-Type: application/json');
+ini_set('display_errors', '0');
 
-$serverName = "localhost"; 
-$database = "CTRL-Z-STORE_DB";
+require_once '../includes/db.php';
 
 try {
-    $conn = new PDO("sqlsrv:server=$serverName;Database=$database;Encrypt=false", NULL, NULL);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-    // التعديل هنا: ضفنا p.StockQuantity وسميناه stock عشان الـ JS يفهمه
-    $sql = "SELECT p.ProductID as id, 
-                   p.ProductName as name, 
-                   p.Price as price, 
-                   c.CategoryName as category, 
-                   p.ImageURL as img, 
-                   p.StockQuantity as stock 
+    $sql = "SELECT p.ProductID    AS id,
+                   p.ProductName  AS name,
+                   p.Price        AS price,
+                   c.CategoryName AS category,
+                   p.ImageURL     AS img,
+                   p.StockQuantity AS stock,
+                   p.IsBestSeller AS bestSeller
             FROM Products p
-            JOIN Categories c ON p.CategoryID = c.CategoryID";
+            LEFT JOIN Categories c ON p.CategoryID = c.CategoryID
+            ORDER BY p.ProductID";
 
-    $stmt = $conn->query($sql);
-    $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    echo json_encode($products);
+    echo json_encode($conn->query($sql)->fetchAll(PDO::FETCH_ASSOC));
 
 } catch (PDOException $e) {
     echo json_encode(["error" => $e->getMessage()]);
 }
-?>

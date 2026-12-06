@@ -5,15 +5,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $fullName = $_POST['fullname'];
     $email = $_POST['email'];
     $password = $_POST['password'];
+    $phone = trim($_POST['phone'] ?? '');
+
+if (!preg_match('/^[0-9]{11}$/', $phone)) {
+    echo "<script>alert('Phone number must be 11 digits'); window.history.back();</script>";
+    exit;
+}
 
     // 1. تشفير كلمة المرور (مهم جداً للأمان)
     $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
     try {
         // 2. تحضير جملة SQL (استخدام Prepared Statements للحماية من SQL Injection)
-        $sql = "INSERT INTO Users (FullName, Email, PasswordHash) VALUES (?, ?, ?)";
+        $sql = "INSERT INTO Users (FullName, Email, PasswordHash, PhoneNumber) VALUES (?, ?, ?, ?)";
         $stmt = $conn->prepare($sql);
-        $stmt->execute([$fullName, $email, $hashedPassword]);
+        $stmt->execute([$fullName, $email, $hashedPassword, $phone]);
+
 
         echo "<script>alert('تم التسجيل بنجاح!'); window.location='login.php';</script>";
     } catch (PDOException $e) {

@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id'])) {
 
 $data = json_decode(file_get_contents("php://input"), true);
 $userId = $_SESSION['user_id'];
-$productId = $data['id'];
+$productId = (int)($data['id'] ?? 0);   // [CHANGED] ما يبوظش لو الـ id ناقص
 
 try {
     // 1. جلب الاستوك الحالي للمنتج + الكمية اللي اليوزر حاططها في السلة حالياً

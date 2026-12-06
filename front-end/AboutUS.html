@@ -34,8 +34,8 @@
                     </div>
                 </div>
                 <div class="social-icons">
-                    <a href="https://www.facebook.com/baraa.amin.7" class="icon-link fb"><i class="fab fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/baraa_amin3" class="icon-link ig"><i class="fab fa-instagram"></i></a>
+                    <a href="https://facebook.com/profile.php?id=100045378159697" class="icon-link fb"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/baraa.amin3" class="icon-link ig"><i class="fab fa-instagram"></i></a>
                     <a href="https://www.linkedin.com/in/baraa-amin3/" class="icon-link li"><i class="fab fa-linkedin-in"></i></a>
                 </div>
             </div>
@@ -81,6 +81,29 @@
             </div>
             <h3>Ahmed Hisham</h3>
         </div>
+
+        
+
+        <div class="profile-card">
+            <div class="tooltip-wrapper">
+                <div class="tooltip-box">
+                    <div class="user-info">
+                        <div class="avatar">7mo</div>
+                        <div class="details">
+                            <span class="name">Mohamed Ayman</span>
+                            <span class="role">Front-end</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="social-icons">
+                    <a href="https://facebook.com/share/1d7oxYMB7e" class="icon-link fb"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/mohammed__aymann?bqrl=N25jaGNvaXdhejhz" class="icon-link ig"><i class="fab fa-instagram"></i></a>
+                    <a href="https://linkedin.com/in/mohamed-ayman-94365433b" class="icon-link li"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <h3>Mohamed Ayman</h3>
+        </div>
+
 
         <div class="profile-card">
             <div class="tooltip-wrapper">
@@ -163,16 +186,18 @@ nav a:hover {
 
 /* Team Container */
 .team-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 40px;
-    padding: 80px 40px;
-    max-width: 1200px;
+display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    padding: 80px 20px;
+    max-width: 1300px;
     margin: 0 auto;
 }
 
 .profile-card {
-    text-align: center;
+text-align: center;
+    flex: 1;
 }
 
 .profile-card h3 {
@@ -288,7 +313,25 @@ footer {
     text-align: center;
     padding: 30px;
     margin-top: 50px;
-}</style>
+}
+@media (max-width: 900px) {
+    .team-container {
+        flex-wrap: wrap;
+        gap: 40px;
+    }
+    .profile-card {
+        flex: 0 1 250px;
+    }
+}
+
+
+
+
+
+
+
+
+</style>
 </body>
 </html>
 

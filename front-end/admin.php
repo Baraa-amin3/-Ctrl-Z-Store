@@ -1,102 +1,10 @@
 <?php
 /**
- * Project: Ctrl Z Store - Premium Admin Panel
- * File: admin.php
- * Version: 2.0 - Full Features (No Compression)
+ * Project: Ctrl Z Store - Admin Panel
+ * File: front-end/admin.php  (العرض/HTML بس)
+ * كل المنطق (صلاحيات، تعديل استوك، أكثر مبيعاً، حذف، جلب البيانات) في includes/admin_logic.php
  */
-
-// 1. إعدادات الجلسة والأمان
-session_start();
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// 2. الاتصال بقاعدة البيانات
-include '../includes/db.php'; 
-
-// 3. التحقق من صلاحيات الأدمن
-if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'Admin') {
-    header("Location: login.php");
-    exit();
-}
-
-// ---------------------------------------------------------
-// --- 4. معالجة العمليات (Actions Logic) ---
-// ---------------------------------------------------------
-
-// أ - تعديل كمية الاستوك (Quick Stock Update)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_stock'])) {
-    $product_id = intval($_POST['p_id']);
-    $new_stock = intval($_POST['new_qty']);
-    
-    try {
-        $stmt = $conn->prepare("UPDATE Products SET StockQuantity = ? WHERE ProductID = ?");
-        $stmt->execute([$new_stock, $product_id]);
-        header("Location: admin.php?msg=stock_updated");
-        exit();
-    } catch (Exception $e) {
-        header("Location: admin.php?msg=error");
-        exit();
-    }
-}
-
-// ب - حذف المنتجات أو المستخدمين
-if (isset($_GET['delete_type']) && isset($_GET['delete_id'])) {
-    $type = $_GET['delete_type'];
-    $id = intval($_GET['delete_id']);
-
-    try {
-        if ($type === 'product') {
-            // حذف سجلات الطلبات المرتبطة أولاً (Cascading)
-            $del_items = $conn->prepare("DELETE FROM OrderItems WHERE ProductID = ?");
-            $del_items->execute([$id]);
-
-            $del_prod = $conn->prepare("DELETE FROM Products WHERE ProductID = ?");
-            $del_prod->execute([$id]);
-        } elseif ($type === 'user') {
-            if ($id != $_SESSION['user_id']) {
-                $del_user = $conn->prepare("DELETE FROM Users WHERE UserID = ?");
-                $del_user->execute([$id]);
-            }
-        }
-        header("Location: admin.php?msg=deleted");
-        exit();
-    } catch (Exception $e) {
-        header("Location: admin.php?msg=error");
-        exit();
-    }
-}
-
-// ---------------------------------------------------------
-// --- 5. جلب البيانات من قاعدة البيانات ---
-// ---------------------------------------------------------
-
-try {
-    // إحصائيات التقارير المالية (Revenue & Orders)
-    $statsStmt = $conn->query("SELECT COUNT(*) as total_orders, ISNULL(SUM(TotalAmount), 0) as revenue FROM Orders");
-    $stats = $statsStmt->fetch(PDO::FETCH_ASSOC);
-
-    // إحصائيات إضافية للـ Dashboard
-    $prodCount = $conn->query("SELECT COUNT(*) FROM Products")->fetchColumn();
-    $userCount = $conn->query("SELECT COUNT(*) FROM Users WHERE Role = 'Customer'")->fetchColumn();
-
-    // قائمة المنتجات
-    $productsStmt = $conn->query("SELECT p.*, c.CategoryName FROM Products p LEFT JOIN Categories c ON p.CategoryID = c.CategoryID ORDER BY p.ProductID DESC");
-    $dbProducts = $productsStmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // قائمة المستخدمين
-    $usersStmt = $conn->query("SELECT * FROM Users ORDER BY Role ASC");
-    $dbUsers = $usersStmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // سجل الطلبات الأخيرة (أحدث 10 طلبات)
-    $ordersStmt = $conn->query("SELECT TOP 10 o.OrderID, o.TotalAmount, o.OrderStatus, o.OrderDate, u.FullName 
-                                FROM Orders o 
-                                JOIN Users u ON o.UserID = u.UserID 
-                                ORDER BY o.OrderDate DESC");
-    $dbOrders = $ordersStmt->fetchAll(PDO::FETCH_ASSOC);
-
-} catch (PDOException $e) {
-    die("خطأ في قاعدة البيانات: " . $e->getMessage());
-}
+require_once __DIR__ . '/../includes/admin_logic.php';
 ?>
 
 <!DOCTYPE html>
@@ -285,6 +193,7 @@ try {
         .btn-primary { background: var(--primary); color: white; }
         .btn-danger { background: var(--danger); color: white; }
         .btn-save { background: var(--success); color: white; }
+        .btn-light { background: #ecf0f1; color: #555; }
         .btn:hover { opacity: 0.9; transform: scale(1.02); }
     </style>
 </head>
@@ -325,6 +234,7 @@ try {
                             <th>Category</th>
                             <th>Price</th>
                             <th>Quick Stock Update</th>
+                            <th>Best Seller</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -339,6 +249,14 @@ try {
                                     <input type="hidden" name="p_id" value="<?= $p['ProductID'] ?>">
                                     <input type="number" name="new_qty" value="<?= $p['StockQuantity'] ?>" class="stock-input">
                                     <button type="submit" name="update_stock" class="btn btn-save" style="padding:6px 12px;">OK</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form action="admin.php" method="POST">
+                                    <input type="hidden" name="p_id" value="<?= $p['ProductID'] ?>">
+                                    <button type="submit" name="toggle_best" class="btn <?= !empty($p['IsBestSeller']) ? 'btn-primary' : 'btn-light' ?>" style="padding:6px 12px;">
+                                        <?= !empty($p['IsBestSeller']) ? '★ Yes' : '☆ No' ?>
+                                    </button>
                                 </form>
                             </td>
                             <td>
@@ -416,6 +334,7 @@ try {
                             <th>Order ID</th>
                             <th>Customer Name</th>
                             <th>Total Amount</th>
+                            <th>Payment Method</th>
                             <th>Transaction Date</th>
                         </tr>
                     </thead>
@@ -425,6 +344,7 @@ try {
                             <td>#<?= $o['OrderID'] ?></td>
                             <td><?= htmlspecialchars($o['FullName']) ?></td>
                             <td><strong><?= number_format($o['TotalAmount'], 2) ?> EGP</strong></td>
+                            <td><?= htmlspecialchars($o['PaymentMethod']) ?><br><small style="color:#888;"><?= htmlspecialchars($o['OrderStatus']) ?></small></td>
                             <td><?= date('Y-m-d | H:i A', strtotime($o['OrderDate'])) ?></td>
                         </tr>
                         <?php endforeach; ?>
@@ -442,6 +362,14 @@ try {
                 <label style="display:block; margin-bottom:10px; font-weight:bold;">Product Name</label>
                 <input type="text" name="p_name" style="width:100%; padding:12px; margin-bottom:20px; border:1px solid #ddd; border-radius:10px;" required>
                 
+                <label style="display:block; margin-bottom:10px; font-weight:bold;">Category</label>
+                <select name="p_cat" style="width:100%; padding:12px; margin-bottom:20px; border:1px solid #ddd; border-radius:10px;" required>
+                    <option value="" disabled selected>Choose a category</option>
+                    <?php foreach ($dbCategories as $c): ?>
+                        <option value="<?= $c['CategoryID'] ?>"><?= htmlspecialchars($c['CategoryName']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+
                 <div style="display:flex; gap:20px; margin-bottom:20px;">
                     <div style="flex:1;">
                         <label style="font-weight:bold;">Price (EGP)</label>
@@ -469,7 +397,8 @@ try {
         const urlParams = new URLSearchParams(window.location.search);
         if(urlParams.get('msg') === 'deleted') Swal.fire('Deleted!', 'Record removed from database.', 'success');
         if(urlParams.get('msg') === 'stock_updated') Swal.fire('Success', 'Stock quantity updated.', 'success');
-        if(urlParams.get('msg') === 'error') Swal.fire('Error', 'Operation failed.', 'error');
+        if(urlParams.get('msg') === 'best_updated') Swal.fire('Success', 'Best sellers updated.', 'success');
+        if(urlParams.get('msg') === 'error') Swal.fire('Error', urlParams.get('detail') || 'Operation failed.', 'error');
 
         // 2. التحكم في الأقسام
         function showSection(id) {

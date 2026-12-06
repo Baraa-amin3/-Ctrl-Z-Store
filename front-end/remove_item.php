@@ -2,10 +2,11 @@
 session_start();
 require_once '../includes/db.php';
 
+header('Content-Type: application/json');
 $data = json_decode(file_get_contents("php://input"), true);
-$cartId = $data['cart_id'];
+$cartId = $data['cart_id'] ?? null;
 $action = $data['action'] ?? 'minus'; // الافتراضي ينقص واحد
-$userId = $_SESSION['user_id'];
+$userId = $_SESSION['user_id'] ?? null;   // [CHANGED] ما يطلعش Warning لو مفيش session
 
 if ($cartId && $userId) {
     try {
@@ -33,5 +34,8 @@ if ($cartId && $userId) {
     } catch (Exception $e) {
         echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
     }
+} else {
+    // [NEW] قبل كده ما كانش بيرد بحاجة فالـ JS كان بيدّي Error
+    echo json_encode(['status' => 'error', 'message' => 'Invalid request or session expired.']);
 }
 ?>
