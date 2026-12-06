@@ -73,13 +73,14 @@ INSERT INTO Users (FullName, Email, PasswordHash, Role, PhoneNumber)
 VALUES 
 ('Loay Abdo', 'loay@ctrlz.com', 'hashed_pwd_2026', 'Admin', '01006164937'),
 ('Baraa Amin', 'baraa@ctrlz.com', 'hashed_pwd_2026', 'Admin', '01064823502'),
-('Body Zaki', 'body@ctrlz.com', 'hashed_pwd_2026', 'Staff', '0122765624'),
-('Ahmed Hisham', 'ahmed@ctrlz.com', 'hashed_pwd_2026', 'Staff', '01093590963'),
+('Body Zaki', 'body@ctrlz.com', 'hashed_pwd_2026', 'Admin', '01227656234'),
+('Ahmed Hisham', 'ahmed@ctrlz.com', 'hashed_pwd_2026', 'Admin', '01093590963'),
 ('7mo Alaa', 'hamo@ctrlz.com', 'hashed_pwd_2026', 'Customer', '01206641002'),
 ('Adham Saleh', 'adham@ctrlz.com', 'hashed_pwd_2026', 'Customer', '01008124104'),
 ('Mostafa Mohamed', 'mostafa@ctrlz.com', 'hashed_pwd_2026', 'Customer', '01286965750');
 
+
+
 	
 select * from Categories
 select * from orders
-
